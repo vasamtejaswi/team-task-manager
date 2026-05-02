@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Dashboard</title>
+    <style>
+        body { font-family: Arial; margin: 20px; }
+        li { margin: 10px 0; padding: 10px; background: #f2f2f2; border-radius: 5px; }
+        button { padding: 8px 15px; }
+    </style>
+</head>
+<body>
+
+<h2>Team Task Manager Dashboard</h2>
+<hr>
+
+<!-- CREATE / ASSIGN TASK -->
+<h3>Create / Assign Task</h3>
+
+<input id="title" placeholder="Task Title"><br><br>
+<input id="desc" placeholder="Description"><br><br>
+<input id="assigned_to" placeholder="Assign to User ID"><br><br>
+<input id="deadline" placeholder="Deadline (YYYY-MM-DD)"><br><br>
+
+<button onclick="createTask()">Create Task</button>
+
+<hr>
+
+<!-- LOAD TASKS -->
+<button onclick="loadTasks()">Load My Tasks</button>
+
+<ul id="taskList"></ul>
+
+<script>
+
+function createTask(){
+    fetch("http://127.0.0.1:5000/create-task", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            title: document.getElementById("title").value,
+            description: document.getElementById("desc").value,
+            user_id: localStorage.getItem("user_id"), // admin
+            assigned_to: document.getElementById("assigned_to").value, // member
+            project_id: 1,
+            deadline: document.getElementById("deadline").value
+        })
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert(data.message)
+        loadTasks()
+    })
+}
+
+function loadTasks(){
+    let user_id = localStorage.getItem("user_id")
+
+    fetch(`http://127.0.0.1:5000/tasks/${user_id}`)
+    .then(res => res.json())
+    .then(data => {
+        let list = document.getElementById("taskList")
+        list.innerHTML = ""
+
+        data.forEach(task => {
+            let li = document.createElement("li")
+            li.innerHTML = `<b>${task.title}</b> - ${task.status} (Deadline: ${task.deadline})`
+            list.appendChild(li)
+        })
+    })
+}
+
+</script>
+
+</body>
+</html>

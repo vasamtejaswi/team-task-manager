@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+<body>
+
+<h2>Login</h2>
+
+<input type="email" id="email" placeholder="Email"><br><br>
+<input type="password" id="password" placeholder="Password"><br><br>
+
+<button onclick="login()">Login</button>
+
+<script>
+function login() {
+    alert("Login clicked")
+
+    fetch("http://127.0.0.1:5000/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify({
+            email: document.getElementById("email").value,
+            password: document.getElementById("password").value
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert(data.message)
+
+        if(data.user_id){
+             localStorage.setItem("user_id", data.user_id)
+        localStorage.setItem("role", data.role)
+
+        window.location.href = "dashboard.html"
+        }
+    })
+    .catch(error => {
+        alert("Error: " + error)
+    })
+}
+</script>
+
+</body>
+</html>
